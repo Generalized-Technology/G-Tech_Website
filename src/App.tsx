@@ -38,10 +38,32 @@ import VideoDownloader from "./pages/tools/VideoDownloader";
 import VideoCompressor from "./pages/tools/VideoCompressor";
 import InstagramCarousel from "./pages/tools/InstagramCarousel";
 
+function ExternalRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(to);
+  }, [to]);
+
+  return (
+    <main className="w-screen h-screen bg-[#050510] flex items-center justify-center p-4 text-center">
+      <div className="glass p-8 rounded-3xl border border-white/10 max-w-md w-full">
+        <p className="text-white/80 text-base mb-4">Redirecting to registration form...</p>
+        <a
+          href={to}
+          className="text-neon-purple underline text-sm hover:opacity-80"
+        >
+          Click here if you are not redirected automatically
+        </a>
+      </div>
+    </main>
+  );
+}
+
 function Layout() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin") || pathname === "/login";
-  const isForm = pathname.startsWith("/form");
+  const isForm =
+    pathname.startsWith("/form") ||
+    pathname.startsWith("/events/ares26/registrationform");
   const isRulebook = pathname.startsWith("/rulebook");
   const isToolDetail = pathname.startsWith("/tools/");
   const hideNavAndFooter = isAdmin || isForm || isRulebook || isToolDetail;
@@ -57,6 +79,10 @@ function Layout() {
           {/* <Route path="/events" element={<Events />} /> */}
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/events" element={<ComingSoon />} />
+          <Route
+            path="/events/ares26/registrationform"
+            element={<ExternalRedirect to="https://forms.gle/eJ6zKUXHtRaYUEABA" />}
+          />
           {/* <Route path="/gallery" element={<ComingSoon />} /> */}
           {/* <Route path="/support" element={<Support />} /> */}
           <Route path="/support" element={<ComingSoon />} />

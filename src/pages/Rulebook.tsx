@@ -20,7 +20,14 @@ import "react-pdf/dist/Page/TextLayer.css";
 // Point pdf.js worker to the CDN
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
-const PDF_URL = "/G_TECH_AUDITION_RULEBOOK.pdf";
+const PDF_URL = "/ARES_RULEBOOK.pdf";
+const BOOK_TITLE = "Rulebook";
+const BOOK_SUBTITLE = "ARES'26";
+// Page aspect ratio (width : height) controlling the size of the book
+const BOOK_SIZE = {
+  width: 4,
+  height: 5,
+};
 
 // Single page rendered by react-pdf, forwarded ref for react-pageflip
 const FlipPage = React.forwardRef<
@@ -49,21 +56,30 @@ export default function Rulebook() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [scale, setScale] = useState(1);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
+  const [viewport, setViewport] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  });
   const flipBookRef = useRef<any>(null);
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 640);
+    const handleResize = () =>
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const isMobile = viewport.width < 640;
+  const bookRatio = BOOK_SIZE.height / BOOK_SIZE.width;
+
   // On mobile: full-width single page. On desktop: half-width two-page spread.
-  const baseWidth = isMobile
-    ? Math.min(520, window.innerWidth - 80)
-    : Math.min(460, (window.innerWidth - 120) / 2);
-  const pageWidth = Math.max(220, baseWidth * scale);
-  const pageHeight = pageWidth * 1.414; // A4 ratio
+  const maxWidthByScreen = isMobile
+    ? Math.min(520, viewport.width - 80)
+    : Math.min(460, (viewport.width - 120) / 2);
+  const maxWidthByHeight = Math.max(280, viewport.height - 180) / bookRatio;
+  const baseWidth = Math.min(maxWidthByScreen, maxWidthByHeight);
+  const pageWidth = Math.max(220, Math.round(baseWidth * scale));
+  const pageHeight = Math.round(pageWidth * bookRatio);
 
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
@@ -103,8 +119,10 @@ export default function Rulebook() {
         {/* Centre — Title */}
         <div className="flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-neon-purple" />
-          <span className="font-display font-bold text-white text-base md:text-lg">Rulebook</span>
-          <span className="hidden md:inline text-white/30 text-xs uppercase tracking-widest ml-2">G-Tech Audition' 2026-27</span>
+          <span className="font-display font-bold text-white text-base md:text-lg">{BOOK_TITLE}</span>
+          {BOOK_SUBTITLE && (
+            <span className="hidden md:inline text-white/30 text-xs uppercase tracking-widest ml-2">{BOOK_SUBTITLE}</span>
+          )}
         </div>
 
         {/* Right — Page counter + Download */}
@@ -169,9 +187,9 @@ export default function Rulebook() {
                 height={pageHeight}
                 size="fixed"
                 minWidth={200}
-                maxWidth={600}
-                minHeight={280}
-                maxHeight={848}
+                maxWidth={900}
+                minHeight={Math.round(200 * bookRatio)}
+                maxHeight={Math.round(900 * bookRatio)}
                 drawShadow
                 flippingTime={700}
                 usePortrait={isMobile}
